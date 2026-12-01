@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIẢI CỨU TRUNG TÂM DỮ LIỆU - DATA MISSION 11</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Orbitron & Be Vietnam Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#060b19',
+                            panel: '#0d182e',
+                            card: '#132247',
+                            border: '#1e3a8a',
+                            cyan: '#00f0ff',
+                            green: '#00ff88',
+                            pink: '#ff0055',
+                            yellow: '#ffbe0b',
+                            purple: '#a855f7'
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        vietnam: ['Be Vietnam Pro', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #060b19;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+            font-size: 1.125rem; /* Increased baseline font size for presentation */
+        }
+
+        /* Neon Glow Effects */
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+        .glow-cyan-strong {
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.8), 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+        .glow-pink {
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.5);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+        }
+        .text-glow-yellow {
+            text-shadow: 0 0 10px rgba(255, 190, 11, 0.7);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d182e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00f0ff;
+            border-radius: 3px;
+        }
+
+        /* Hexagonal Grid Background Animation */
+        .bg-cyber-grid {
+            background-image: linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Scanline Effect */
+        .scanline {
+            width: 100%;
+            height: 100%;
+            height: 3px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 240, 255, 0.25), transparent);
+            position: absolute;
+            top: -100px;
+            left: 0;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* Pulse Animation */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body class="bg-cyber-bg min-h-screen relative flex flex-col justify-between bg-cyber-grid">
+    <div class="scanline"></div>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- HEADER / TOP BAR -->
+    <header class="w-full bg-cyber-panel/80 border-b border-cyber-cyan/30 backdrop-blur-md px-6 py-4 sticky top-0 z-40 flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-cyber-cyan/20 border border-cyber-cyan flex items-center justify-center glow-cyan">
+                <i class="fa-solid fa-server text-cyber-cyan text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="font-orbitron font-extrabold text-xl md:text-2xl text-cyber-cyan text-glow-cyan tracking-wider">
+                    DATA MISSION 11
+                </h1>
+                <p class="text-sm text-slate-300 hidden sm:block font-medium">GIẢI CỨU TRUNG TÂM DỮ LIỆU THPT</p>
+            </div>
+        </div>
+
+        <!-- Timer & Score Display -->
+        <div class="flex items-center space-x-6">
+            <!-- Overall Timer -->
+            <div class="flex items-center space-x-2 bg-cyber-card px-4 py-2 rounded-xl border border-cyber-border">
+                <i class="fa-solid fa-clock text-cyber-yellow text-lg"></i>
+                <span class="text-sm text-slate-300 font-bold hidden sm:inline">THỜI GIAN:</span>
+                <span id="overallTimerDisplay" class="font-orbitron text-cyber-yellow font-bold text-xl md:text-2xl">07:00</span>
+            </div>
+
+            <!-- Score -->
+            <div class="flex items-center space-x-2 bg-cyber-card px-4 py-2 rounded-xl border border-cyber-border">
+                <i class="fa-solid fa-trophy text-cyber-green text-lg"></i>
+                <span class="text-sm text-slate-300 font-bold hidden sm:inline">ĐIỂM:</span>
+                <span id="scoreDisplay" class="font-orbitron text-cyber-green font-extrabold text-xl md:text-2xl">0</span>
+            </div>
+
+            <!-- Sound Toggle Button -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="w-11 h-11 rounded-xl bg-cyber-card border border-cyber-cyan/40 text-cyber-cyan hover:bg-cyber-cyan hover:text-black transition flex items-center justify-center text-xl">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container mx-auto px-4 py-6 max-w-6xl flex-grow flex flex-col justify-center relative z-10">
+
+        <!-- PROGRESS BAR -->
+        <div id="progressContainer" class="w-full mb-8 hidden">
+            <div class="flex justify-between items-center text-sm md:text-base font-bold text-cyber-cyan mb-2 font-orbitron">
+                <span id="challengeStepText">THỬ THÁCH 1 / 4</span>
+                <span id="progressPercentage">25% HOÀN THÀNH</span>
+            </div>
+            <div class="w-full h-4 bg-cyber-panel rounded-full overflow-hidden border border-cyber-border/60 p-0.5">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-cyber-cyan to-cyber-green rounded-full transition-all duration-500 shadow-[0_0_10px_#00f0ff]" style="width: 25%"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: WELCOME / ALERT -->
+        <section id="screen1" class="flex flex-col items-center justify-center text-center space-y-8 py-8">
+            <!-- Alert Badge -->
+            <div class="inline-flex items-center space-x-3 bg-cyber-pink/10 border-2 border-cyber-pink text-cyber-pink px-6 py-2.5 rounded-full text-base md:text-lg font-bold animate-pulse-glow">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <span>CẢNH BÁO! HỆ THỐNG QUẢN LÝ NHÀ TRƯỜNG ĐANG GẶP SỰ CỐ!</span>
+            </div>
+
+            <!-- Main Title Banner -->
+            <div class="space-y-3">
+                <h2 class="text-4xl md:text-6xl font-orbitron font-black text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-white to-cyber-green text-glow-cyan leading-tight">
+                    GIẢI CỨU TRUNG TÂM DỮ LIỆU
+                </h2>
+                <p class="text-slate-200 font-semibold max-w-2xl mx-auto text-lg md:text-xl">
+                    Khai thác thông tin & Khôi phục dữ liệu trường học phục vụ công tác quản lý!
+                </p>
+            </div>
+
+            <!-- AI Avatar Box -->
+            <div class="bg-cyber-panel/90 border-2 border-cyber-cyan rounded-3xl p-6 md:p-8 max-w-3xl w-full flex flex-col sm:flex-row items-center space-y-5 sm:space-y-0 sm:space-x-6 glow-cyan relative overflow-hidden">
+                <div class="relative flex-shrink-0">
+                    <div class="w-28 h-28 rounded-full bg-gradient-to-br from-cyber-cyan to-cyber-purple p-1 animate-float">
+                        <div class="w-full h-full rounded-full bg-cyber-bg flex items-center justify-center overflow-hidden border-2 border-cyber-cyan">
+                            <!-- SVG Robot Assistant Avatar -->
+                            <svg class="w-20 h-20 text-cyber-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="11" width="18" height="10" rx="2" />
+                                <circle cx="8.5" cy="16" r="1.5" fill="currentColor" />
+                                <circle cx="15.5" cy="16" r="1.5" fill="currentColor" />
+                                <path d="M8 11V7a4 4 0 118 0v4" stroke-linecap="round" />
+                                <path d="M12 2v2" stroke-linecap="round" stroke-width="2" />
+                                <circle cx="12" cy="2" r="1" fill="currentColor" />
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="absolute bottom-1 right-1 w-5 h-5 bg-cyber-green rounded-full border-2 border-cyber-bg"></span>
+                </div>
+                <div class="text-left space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <span class="font-orbitron text-sm md:text-base font-bold text-cyber-cyan uppercase tracking-widest">Trợ lý AI - DataBot</span>
+                        <span class="bg-cyber-cyan/20 text-cyber-cyan text-xs px-2.5 py-1 rounded font-mono font-bold">ONLINE</span>
+                    </div>
+                    <p class="text-slate-100 text-base md:text-xl leading-relaxed">
+                        "Chào đội cứu hộ! Nhà trường đang cần tìm kiếm và xử lý một lượng lớn dữ liệu học sinh. Nếu không có hệ thống quản lý phù hợp, chúng ta sẽ mất rất nhiều thời gian. Các bạn có thể giúp tôi không?"
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6 w-full max-w-xl pt-4">
+                <button onclick="startGame()" class="flex-1 bg-gradient-to-r from-cyber-cyan to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-orbitron font-extrabold py-5 px-8 rounded-2xl glow-cyan-strong hover:scale-105 transition-all text-xl md:text-2xl flex items-center justify-center space-x-3">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span>BẮT ĐẦU GIẢI CỨU</span>
+                </button>
+                <button onclick="openInstructionsModal()" class="bg-cyber-card border-2 border-cyber-cyan/50 hover:bg-cyber-cyan/20 text-cyber-cyan font-bold py-5 px-8 rounded-2xl transition-all text-lg md:text-xl flex items-center justify-center space-x-3">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>HƯỚNG DẪN</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: CHALLENGE 1 -->
+        <section id="screen2" class="hidden space-y-6">
+            <div class="bg-cyber-panel border-2 border-cyber-cyan/40 rounded-3xl p-6 md:p-8 glow-cyan">
+                <!-- Situation Banner -->
+                <div class="flex items-start space-x-4 mb-6 bg-cyber-card/80 p-5 rounded-2xl border-l-8 border-cyber-cyan">
+                    <i class="fa-solid fa-clipboard-question text-cyber-cyan text-3xl md:text-4xl mt-1"></i>
+                    <div>
+                        <h3 class="font-bold font-orbitron text-cyber-cyan text-lg md:text-2xl mb-2">THỬ THÁCH 1: DỮ LIỆU NÀO CẦN LƯU TRỮ?</h3>
+                        <p class="text-slate-100 text-base md:text-xl leading-relaxed">
+                            "Nhà trường muốn quản lý học sinh. Theo bạn, những thông tin nào nên được lưu trữ trong CSDL nhà trường?"
+                        </p>
+                        <p class="text-sm md:text-base text-cyber-yellow font-medium mt-2"><i class="fa-regular fa-lightbulb"></i> Gợi ý: Hãy chọn tất cả các thẻ thông tin phù hợp với mục đích quản lý học sinh.</p>
+                    </div>
+                </div>
+
+                <!-- 6 Selection Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-8" id="challenge1Grid">
+                    <!-- Cards will be populated dynamically by JS -->
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex justify-end">
+                    <button id="btnSubmitC1" onclick="checkChallenge1()" class="bg-gradient-to-r from-cyber-cyan to-blue-600 text-black font-orbitron font-extrabold py-4 px-10 rounded-2xl glow-cyan hover:scale-105 transition text-lg md:text-xl flex items-center space-x-3">
+                        <span>XÁC NHẬN LỰA CHỌN</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: CHALLENGE 2 -->
+        <section id="screen3" class="hidden space-y-6">
+            <div class="bg-cyber-panel border-2 border-cyber-cyan/40 rounded-3xl p-6 md:p-8 glow-cyan">
+                <!-- Situation Banner -->
+                <div class="flex items-start space-x-4 mb-6 bg-cyber-card/80 p-5 rounded-2xl border-l-8 border-cyber-cyan">
+                    <i class="fa-solid fa-magnifying-glass text-cyber-cyan text-3xl md:text-4xl mt-1"></i>
+                    <div>
+                        <h3 class="font-bold font-orbitron text-cyber-cyan text-lg md:text-2xl mb-2">THỬ THÁCH 2: TRUY TÌM HỒ SƠ</h3>
+                        <p class="text-slate-100 text-base md:text-xl leading-relaxed">
+                            "Ban giám hiệu cần tìm gấp hồ sơ của học sinh <span class="text-cyber-yellow font-bold underline">Nguyễn Minh Anh</span> thuộc lớp <span class="text-cyber-yellow font-bold underline">11A2</span>."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Filter Controls -->
+                <div class="bg-cyber-card p-5 rounded-2xl border border-cyber-border mb-6 flex flex-wrap gap-5 items-center justify-between">
+                    <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+                        <label class="text-sm font-bold text-cyber-cyan uppercase font-orbitron"><i class="fa-solid fa-filter mr-1"></i> Lọc Lớp:</label>
+                        <select id="filterClass" onchange="applyChallenge2Filter()" class="bg-cyber-bg border-2 border-cyber-cyan/50 text-slate-100 rounded-xl px-4 py-2.5 text-base md:text-lg focus:outline-none focus:border-cyber-cyan font-bold">
+                            <option value="ALL">-- Tất cả các lớp --</option>
+                            <option value="11A1">Lớp 11A1</option>
+                            <option value="11A2">Lớp 11A2</option>
+                            <option value="11A3">Lớp 11A3</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+                        <label class="text-sm font-bold text-cyber-cyan uppercase font-orbitron"><i class="fa-solid fa-user-tag mr-1"></i> Tìm Họ Tên:</label>
+                        <input type="text" id="filterName" oninput="applyChallenge2Filter()" placeholder="Nhập tên học sinh..." class="bg-cyber-bg border-2 border-cyber-cyan/50 text-slate-100 rounded-xl px-4 py-2.5 text-base md:text-lg focus:outline-none focus:border-cyber-cyan w-full sm:w-60 font-medium">
+                    </div>
+
+                    <button onclick="resetC2Filter()" class="text-sm font-bold text-slate-300 hover:text-cyber-pink transition underline">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Đặt lại bộ lọc
+                    </button>
+                </div>
+
+                <!-- Simulated Data Table -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-cyber-border mb-6">
+                    <table class="w-full text-left text-base md:text-lg text-slate-100">
+                        <thead class="bg-cyber-card text-cyber-cyan font-orbitron text-sm md:text-base uppercase border-b-2 border-cyber-border">
+                            <tr>
+                                <th class="py-4 px-5">Mã Học Sinh</th>
+                                <th class="py-4 px-5">Họ và Tên</th>
+                                <th class="py-4 px-5">Lớp</th>
+                                <th class="py-4 px-5">ĐTB Học Tập</th>
+                                <th class="py-4 px-5 text-center">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="challenge2TableBody" class="divide-y divide-cyber-border/40 bg-cyber-bg/60">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Result feedback message -->
+                <div id="c2Feedback" class="hidden p-5 rounded-2xl mb-4 text-base font-semibold"></div>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: CHALLENGE 3 -->
+        <section id="screen4" class="hidden space-y-6">
+            <div class="bg-cyber-panel border-2 border-cyber-cyan/40 rounded-3xl p-6 md:p-8 glow-cyan">
+                <!-- Situation Banner -->
+                <div class="flex items-start space-x-4 mb-6 bg-cyber-card/80 p-5 rounded-2xl border-l-8 border-cyber-cyan">
+                    <i class="fa-solid fa-chart-column text-cyber-cyan text-3xl md:text-4xl mt-1"></i>
+                    <div>
+                        <h3 class="font-bold font-orbitron text-cyber-cyan text-lg md:text-2xl mb-2">THỬ THÁCH 3: AI LÀ NGƯỜI CÓ ĐIỂM CAO NHẤT?</h3>
+                        <p class="text-slate-100 text-base md:text-xl leading-relaxed">
+                            "Nhà trường cần khen thưởng học sinh xuất sắc nhất. Dựa vào dữ liệu điểm trung bình bên dưới, ai là người có điểm cao nhất?"
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mb-8">
+                    <!-- Choice Buttons -->
+                    <div class="space-y-4" id="c3OptionsContainer">
+                        <!-- Choice radio-like buttons generated by JS -->
+                    </div>
+
+                    <!-- Dynamic Visual Bar Chart -->
+                    <div class="bg-cyber-card p-6 rounded-2xl border border-cyber-border space-y-4">
+                        <h4 class="text-sm md:text-base font-orbitron text-cyber-cyan font-bold tracking-wider uppercase flex items-center justify-between">
+                            <span><i class="fa-solid fa-chart-simple mr-2"></i>BIỂU ĐỒ ĐIỂM TRUNG BÌNH</span>
+                            <span class="text-xs text-slate-400 font-sans font-semibold">THỐNG KÊ TỰ ĐỘNG</span>
+                        </h4>
+                        
+                        <div id="chartContainer" class="space-y-4 pt-2">
+                            <!-- Animated Horizontal Bar Chart dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Submit -->
+                <div class="flex justify-end">
+                    <button id="btnSubmitC3" onclick="checkChallenge3()" class="bg-gradient-to-r from-cyber-cyan to-blue-600 text-black font-orbitron font-extrabold py-4 px-10 rounded-2xl glow-cyan hover:scale-105 transition text-lg md:text-xl flex items-center space-x-3">
+                        <span>XÁC NHẬN KẾT QUẢ</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 5: CHALLENGE 4 -->
+        <section id="screen5" class="hidden space-y-6">
+            <div class="bg-cyber-panel border-2 border-cyber-cyan/40 rounded-3xl p-6 md:p-8 glow-cyan">
+                <!-- Challenge Header -->
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6 pb-5 border-b border-cyber-border">
+                    <div class="flex items-center space-x-4">
+                        <i class="fa-solid fa-user-ninja text-cyber-cyan text-3xl"></i>
+                        <div>
+                            <h3 class="font-bold font-orbitron text-cyber-cyan text-lg md:text-2xl">THỬ THÁCH 4: CHUYÊN GIA QUẢN LÝ DỮ LIỆU</h3>
+                            <p class="text-sm md:text-base text-slate-300 font-medium">Trả lời nhanh 3 câu hỏi trắc nghiệm kiến thức cốt lõi</p>
+                        </div>
+                    </div>
+                    <!-- 15s Countdown Timer for each question -->
+                    <div class="flex items-center space-x-3 bg-cyber-pink/20 border-2 border-cyber-pink/50 text-cyber-pink px-5 py-2.5 rounded-2xl glow-pink">
+                        <i class="fa-solid fa-stopwatch text-2xl animate-spin"></i>
+                        <span id="quizTimer" class="font-orbitron font-extrabold text-2xl md:text-3xl">15</span>
+                        <span class="text-sm font-bold">Giây</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Progress indicator -->
+                <div class="text-sm font-bold text-cyber-cyan uppercase font-orbitron mb-3">
+                    CÂU HỎI <span id="quizIndexText">1</span> / 3
+                </div>
+
+                <!-- Quiz Card Container -->
+                <div id="quizContent" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 6: VICTORY & RESULTS -->
+        <section id="screen6" class="hidden space-y-8 text-center py-6">
+            <div class="bg-cyber-panel border-4 border-cyber-green rounded-3xl p-8 md:p-12 glow-green relative overflow-hidden space-y-8">
+                <!-- Victory Icon Header -->
+                <div class="w-28 h-28 rounded-full bg-cyber-green/20 border-4 border-cyber-green mx-auto flex items-center justify-center glow-green animate-bounce">
+                    <i class="fa-solid fa-trophy text-cyber-green text-6xl"></i>
+                </div>
+
+                <div class="space-y-3">
+                    <h2 class="font-orbitron font-black text-3xl md:text-5xl text-cyber-green text-glow-cyan uppercase">
+                        CHÚC MỪNG ĐỘI CỨU HỘ DỮ LIỆU!
+                    </h2>
+                    <p class="text-slate-100 text-lg md:text-2xl font-semibold">
+                        Bạn đã xuất sắc khôi phục hoàn toàn Trung tâm Dữ liệu Trường học!
+                    </p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5 max-w-4xl mx-auto pt-4">
+                    <div class="bg-cyber-card p-5 rounded-2xl border-2 border-cyber-border">
+                        <div class="text-sm text-slate-300 font-bold mb-1">TỔNG ĐIỂM</div>
+                        <div id="finalScore" class="font-orbitron text-4xl md:text-5xl font-extrabold text-cyber-yellow">400</div>
+                    </div>
+                    <div class="bg-cyber-card p-5 rounded-2xl border-2 border-cyber-border">
+                        <div class="text-sm text-slate-300 font-bold mb-1">THỬ THÁCH</div>
+                        <div class="font-orbitron text-4xl md:text-5xl font-extrabold text-cyber-cyan">4 / 4</div>
+                    </div>
+                    <div class="bg-cyber-card p-5 rounded-2xl border-2 border-cyber-border">
+                        <div class="text-sm text-slate-300 font-bold mb-1">ĐÁP ÁN ĐÚNG</div>
+                        <div id="finalCorrectAnswers" class="font-orbitron text-4xl md:text-5xl font-extrabold text-cyber-green">100%</div>
+                    </div>
+                    <div class="bg-cyber-card p-5 rounded-2xl border-2 border-cyber-border flex flex-col justify-center">
+                        <div class="text-sm text-slate-300 font-bold mb-1">DANH HIỆU</div>
+                        <div id="finalRankTitle" class="font-orbitron text-base md:text-lg font-extrabold text-cyber-pink mt-1">HIỆU TRƯỞNG DATA</div>
+                    </div>
+                </div>
+
+                <!-- Navigation Action Buttons -->
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-5 pt-6">
+                    <button onclick="goToLessonIntro()" class="w-full sm:w-auto bg-gradient-to-r from-cyber-cyan via-blue-500 to-cyber-green text-black font-orbitron font-extrabold py-5 px-10 rounded-2xl glow-cyan-strong hover:scale-105 transition text-lg md:text-xl flex items-center justify-center space-x-3">
+                        <span>CHUYỂN SANG BÀI HỌC MỚI</span>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </button>
+                    <button onclick="restartGame()" class="w-full sm:w-auto bg-cyber-card border-2 border-cyber-cyan/50 hover:bg-cyber-cyan/20 text-cyber-cyan font-bold py-5 px-8 rounded-2xl transition text-lg md:text-xl flex items-center justify-center space-x-3">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>CHƠI LẠI</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 7: TEACHER LESSON INTRO & REFLECTION -->
+        <section id="screen7" class="hidden space-y-8">
+            <div class="bg-cyber-panel border-4 border-cyber-cyan rounded-3xl p-8 md:p-12 glow-cyan space-y-8">
+                <!-- Header Title -->
+                <div class="text-center space-y-3 border-b-2 border-cyber-border/80 pb-6">
+                    <span class="bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/40 px-4 py-1.5 rounded-full text-sm font-bold font-orbitron uppercase tracking-wider">
+                        GÓC THẢO LUẬN KHỞI ĐỘNG
+                    </span>
+                    <h2 class="font-orbitron font-extrabold text-3xl md:text-5xl text-cyber-yellow text-glow-yellow leading-tight">
+                        CÁC EM CÓ NHẬN THẤY ĐIỀU GÌ?
+                    </h2>
+                    <p class="text-sm md:text-base text-slate-300 font-medium">Giáo viên bấm các nút dưới đây để lần lượt hiển thị câu hỏi thảo luận</p>
+                </div>
+
+                <!-- 3 Reflection Question Cards -->
+                <div class="space-y-6">
+                    <!-- Q1 -->
+                    <div id="reflectQ1" class="bg-cyber-card/80 border-2 border-cyber-border rounded-2xl p-6 transition-all duration-500 opacity-30">
+                        <div class="flex items-start space-x-4">
+                            <span class="bg-cyber-cyan text-black font-bold font-orbitron w-9 h-9 text-lg rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                            <p class="text-slate-100 font-semibold text-lg md:text-2xl leading-relaxed">
+                                Nếu nhà trường có hàng nghìn học sinh, chúng ta có thể quản lý bằng cách ghi nhớ tất cả thông tin không?
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div id="reflectQ2" class="bg-cyber-card/80 border-2 border-cyber-border rounded-2xl p-6 transition-all duration-500 opacity-30">
+                        <div class="flex items-start space-x-4">
+                            <span class="bg-cyber-pink text-white font-bold font-orbitron w-9 h-9 text-lg rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                            <p class="text-slate-100 font-semibold text-lg md:text-2xl leading-relaxed">
+                                Nếu dữ liệu không được lưu trữ và sắp xếp khoa học, việc tìm kiếm thông tin sẽ gặp khó khăn gì?
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div id="reflectQ3" class="bg-cyber-card/80 border-2 border-cyber-border rounded-2xl p-6 transition-all duration-500 opacity-30">
+                        <div class="flex items-start space-x-4">
+                            <span class="bg-cyber-green text-black font-bold font-orbitron w-9 h-9 text-lg rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                            <p class="text-slate-100 font-semibold text-lg md:text-2xl leading-relaxed">
+                                Theo các em, làm thế nào để lưu trữ dữ liệu và khai thác thông tin hiệu quả phục vụ công tác quản lý?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Controls for Qs -->
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button id="btnShowQ1" onclick="revealQuestion(1)" class="bg-cyber-card border-2 border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-black font-bold py-3 px-6 rounded-xl text-base md:text-lg transition flex items-center space-x-2">
+                        <i class="fa-solid fa-eye"></i> <span>Hiển thị Câu 1</span>
+                    </button>
+                    <button id="btnShowQ2" onclick="revealQuestion(2)" class="bg-cyber-card border-2 border-cyber-pink text-cyber-pink hover:bg-cyber-pink hover:text-white font-bold py-3 px-6 rounded-xl text-base md:text-lg transition flex items-center space-x-2">
+                        <i class="fa-solid fa-eye"></i> <span>Hiển thị Câu 2</span>
+                    </button>
+                    <button id="btnShowQ3" onclick="revealQuestion(3)" class="bg-cyber-card border-2 border-cyber-green text-cyber-green hover:bg-cyber-green hover:text-black font-bold py-3 px-6 rounded-xl text-base md:text-lg transition flex items-center space-x-2">
+                        <i class="fa-solid fa-eye"></i> <span>Hiển thị Câu 3</span>
+                    </button>
+                </div>
+
+                <!-- FINAL LESSON TITLE ANNOUNCEMENT BANNER -->
+                <div id="lessonTitleBanner" class="hidden mt-10 pt-8 border-t-4 border-cyber-cyan/50 text-center space-y-4 animate-pulse-glow">
+                    <p class="text-sm md:text-base font-orbitron uppercase text-cyber-cyan tracking-widest font-bold">ĐỂ GIẢI QUYẾT NHỮNG VẤN ĐỀ TRÊN, HÔM NAY CHÚNG TA CÙNG TÌM HIỂU BÀI HỌC:</p>
+                    <div class="bg-gradient-to-r from-blue-900 via-cyber-card to-blue-900 p-8 rounded-3xl border-4 border-cyber-yellow glow-cyan">
+                        <h1 class="font-orbitron font-black text-3xl md:text-5xl text-cyber-yellow text-glow-yellow leading-tight">
+                            LƯU TRỮ DỮ LIỆU VÀ KHAI THÁC THÔNG TIN PHỤC VỤ QUẢN LÝ
+                        </h1>
+                        <p class="text-sm md:text-base text-slate-300 mt-4 font-mono font-bold">TIN HỌC 11 - CHỦ ĐỀ CSDL</p>
+                    </div>
+                </div>
+
+                <!-- Reveal Lesson Banner Button -->
+                <div class="flex justify-center pt-4">
+                    <button id="btnRevealLesson" onclick="revealLessonBanner()" class="bg-gradient-to-r from-cyber-yellow to-amber-500 text-black font-orbitron font-extrabold py-5 px-10 rounded-2xl glow-cyan hover:scale-105 transition text-lg md:text-2xl flex items-center space-x-3">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>CÔNG BỐ TIÊU ĐỀ BÀI HỌC</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- INSTRUCTIONS MODAL -->
+    <div id="instructionsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cyber-panel border-2 border-cyber-cyan rounded-3xl max-w-xl w-full p-8 space-y-6 glow-cyan">
+            <div class="flex justify-between items-center border-b border-cyber-border pb-4">
+                <h3 class="font-orbitron font-bold text-cyber-cyan text-xl md:text-2xl flex items-center">
+                    <i class="fa-solid fa-gamepad mr-3"></i> HƯỚNG DẪN CHƠI GAME
+                </h3>
+                <button onclick="closeInstructionsModal()" class="text-slate-400 hover:text-white text-2xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4 text-base md:text-lg text-slate-200 leading-relaxed max-h-[60vh] overflow-y-auto pr-2">
+                <p>🚀 <strong>Mục tiêu:</strong> Vượt qua 4 thử thách cứu hộ dữ liệu trong vòng 7 phút.</p>
+                <ul class="list-disc pl-6 space-y-2 text-slate-300">
+                    <li><strong class="text-cyber-cyan">Thử thách 1:</strong> Chọn các loại dữ liệu cần lưu trữ phục vụ quản lý học sinh (Chọn nhiều đáp án).</li>
+                    <li><strong class="text-cyber-cyan">Thử thách 2:</strong> Sử dụng công cụ lọc dữ liệu Lớp & Tìm tên để tra cứu học sinh chỉ định.</li>
+                    <li><strong class="text-cyber-cyan">Thử thách 3:</strong> Khai thác dữ liệu biểu đồ để tìm ra học sinh đạt điểm cao nhất.</li>
+                    <li><strong class="text-cyber-cyan">Thử thách 4:</strong> Trả lời nhanh 3 câu hỏi trắc nghiệm (15s / câu).</li>
+                </ul>
+                <p class="text-sm text-cyber-yellow font-medium"><i class="fa-solid fa-star mr-1"></i> Mẹo dành cho Giáo viên: Có thể trình chiếu màn hình lớn và mời học sinh lên bảng điều khiển hoặc phát biểu đáp án!</p>
+            </div>
+            <button onclick="closeInstructionsModal()" class="w-full bg-cyber-cyan text-black font-orbitron font-bold py-4 rounded-2xl hover:bg-cyan-300 transition text-lg">
+                ĐÃ RÕ, SẮN SÀNG!
+            </button>
+        </div>
+    </div>
+
+    <!-- FEEDBACK DIALOG MODAL -->
+    <div id="feedbackModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div id="feedbackBox" class="bg-cyber-panel border-2 rounded-3xl max-w-lg w-full p-8 text-center space-y-6 shadow-2xl">
+            <div id="feedbackIcon" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl"></div>
+            <h3 id="feedbackTitle" class="font-orbitron font-extrabold text-2xl md:text-3xl"></h3>
+            <p id="feedbackText" class="text-slate-100 text-base md:text-xl leading-relaxed"></p>
+            <button id="feedbackBtn" onclick="closeFeedbackModal()" class="w-full font-bold py-4 rounded-2xl transition text-base md:text-lg uppercase tracking-wider font-orbitron">
+                TIẾP TỤC
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-3 text-xs md:text-sm text-slate-400 font-medium border-t border-cyber-border/30 bg-cyber-bg/80">
+        GIẢI CỨU TRUNG TÂM DỮ LIỆU - GAME KHỞI ĐỘNG BÀI HỌC TIN HỌC 11
+    </footer>
+
+    <!-- GAME LOGIC JAVASCRIPT -->
+    <script>
+        /* ==========================================================================
+           AUDIO SYSTEM (Web Audio API - No external file dependencies)
+           ========================================================================== */
+        class SoundSystem {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+            }
+
+            playTone(freq, type, duration, gainVal = 0.1) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) { console.error(e); }
+            }
+
+            playCorrect() {
+                if (this.muted) return;
+                this.playTone(523.25, 'sine', 0.15, 0.15); // C5
+                setTimeout(() => this.playTone(659.25, 'sine', 0.15, 0.15), 100); // E5
+                setTimeout(() => this.playTone(783.99, 'sine', 0.3, 0.15), 200); // G5
+            }
+
+            playWrong() {
+                if (this.muted) return;
+                this.playTone(220, 'sawtooth', 0.2, 0.2);
+                setTimeout(() => this.playTone(180, 'sawtooth', 0.3, 0.2), 150);
+            }
+
+            playClick() {
+                if (this.muted) return;
+                this.playTone(800, 'sine', 0.05, 0.05);
+            }
+
+            playWin() {
+                if (this.muted) return;
+                const notes = [400, 500, 600, 800, 1000];
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => this.playTone(freq, 'triangle', 0.25, 0.15), idx * 100);
+                });
+            }
+        }
+
+        const soundFx = new SoundSystem();
+
+        function toggleSound() {
+            soundFx.muted = !soundFx.muted;
+            const icon = document.getElementById('soundIcon');
+            if (soundFx.muted) {
+                icon.className = 'fa-solid fa-volume-xmark text-cyber-pink';
+            } else {
+                icon.className = 'fa-solid fa-volume-high text-cyber-cyan';
+                soundFx.playClick();
+            }
+        }
+
+        /* ==========================================================================
+           GAME STATE & DATA STRUCTURES
+           ========================================================================== */
+        let gameState = {
+            score: 0,
+            currentChallenge: 0, // 0: Start, 1..4, 5: Victory, 6: Lesson Intro
+            overallTimeLeft: 420, // 7 minutes in seconds
+            overallTimerId: null,
+            quizTimerId: null,
+            quizTimeLeft: 15,
+            c1Selected: [],
+            c2TargetFound: false,
+            c3Selected: null,
+            c4CurrentIndex: 0,
+            c4CorrectCount: 0
+        };
+
+        // Challenge 1 Data
+        const c1CardsData = [
+            { id: 1, label: "Mã học sinh", isCorrect: true, icon: "fa-id-card" },
+            { id: 2, label: "Họ và tên", isCorrect: true, icon: "fa-user" },
+            { id: 3, label: "Lớp", isCorrect: true, icon: "fa-users-rectangle" },
+            { id: 4, label: "Ngày sinh", isCorrect: true, icon: "fa-cake-candles" },
+            { id: 5, label: "Điểm học tập", isCorrect: true, icon: "fa-graduation-cap" },
+            { id: 6, label: "Màu áo yêu thích của GV", isCorrect: false, icon: "fa-shirt" }
+        ];
+
+        // Challenge 2 Data (Simulated Database)
+        const c2StudentsData = [
+            { id: "HS1101", name: "Trần Văn An", class: "11A1", gpa: 8.5 },
+            { id: "HS1102", name: "Lê Thị Bích", class: "11A1", gpa: 7.9 },
+            { id: "HS1103", name: "Nguyễn Minh Anh", class: "11A2", gpa: 9.0 }, // TARGET
+            { id: "HS1104", name: "Phạm Quốc Cường", class: "11A2", gpa: 8.2 },
+            { id: "HS1105", name: "Hoàng Đức Dung", class: "11A2", gpa: 7.4 },
+            { id: "HS1106", name: "Vũ Thị Thảo", class: "11A3", gpa: 8.8 },
+            { id: "HS1107", name: "Bùi Hoàng Nam", class: "11A3", gpa: 9.3 },
+            { id: "HS1108", name: "Đặng Thu Hà", class: "11A3", gpa: 8.1 }
+        ];
+
+        // Challenge 3 Data
+        const c3StudentsData = [
+            { key: 'A', name: 'An', gpa: 7.5 },
+            { key: 'B', name: 'Bình', gpa: 8.2 },
+            { key: 'C', name: 'Chi', gpa: 9.1, isBest: true },
+            { key: 'D', name: 'Dũng', gpa: 8.7 },
+            { key: 'E', name: 'Hà', gpa: 7.9 }
+        ];
+
+        // Challenge 4 Data (Quiz)
+        const c4QuizQuestions = [
+            {
+                q: "Tại sao nhà trường cần lưu trữ dữ liệu học sinh?",
+                options: [
+                    { key: "A", text: "Để dữ liệu chiếm nhiều dung lượng máy tính." },
+                    { key: "B", text: "Để quản lý, tra cứu và sử dụng khi cần thiết." },
+                    { key: "C", text: "Để không ai có thể xem thông tin." },
+                    { key: "D", text: "Để thay thế hoàn toàn giáo viên." }
+                ],
+                correct: "B"
+            },
+            {
+                q: "Khi cần tìm danh sách học sinh lớp 11A1, thao tác nào phù hợp?",
+                options: [
+                    { key: "A", text: "Xóa toàn bộ dữ liệu." },
+                    { key: "B", text: "Tìm ngẫu nhiên từng học sinh." },
+                    { key: "C", text: "Lọc dữ liệu theo lớp." },
+                    { key: "D", text: "Tắt máy tính." }
+                ],
+                correct: "C"
+            },
+            {
+                q: "Từ dữ liệu điểm học tập, nhà trường có thể làm gì?",
+                options: [
+                    { key: "A", text: "Thống kê kết quả học tập." },
+                    { key: "B", text: "Thay đổi ngày sinh học sinh." },
+                    { key: "C", text: "Xóa tên học sinh." },
+                    { key: "D", text: "Tạo dữ liệu không có thật." }
+                ],
+                correct: "A"
+            }
+        ];
+
+        /* ==========================================================================
+           CORE GAME CONTROLLERS & NAVIGATION
+           ========================================================================== */
+        function startGame() {
+            soundFx.playClick();
+            gameState.score = 0;
+            gameState.overallTimeLeft = 420;
+            updateScoreDisplay();
+            startOverallTimer();
+
+            document.getElementById('progressContainer').classList.remove('hidden');
+            goToChallenge(1);
+        }
+
+        function startOverallTimer() {
+            clearInterval(gameState.overallTimerId);
+            gameState.overallTimerId = setInterval(() => {
+                if (gameState.overallTimeLeft > 0) {
+                    gameState.overallTimeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(gameState.overallTimerId);
+                    showFeedback(false, "HẾT THỜI GIAN!", "Thời gian 7 phút cứu hộ đã hết. Hãy thử lại nào!", () => {
+                        restartGame();
+                    });
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(gameState.overallTimeLeft / 60).toString().padStart(2, '0');
+            const s = (gameState.overallTimeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('overallTimerDisplay').innerText = `${m}:${s}`;
+        }
+
+        function addScore(pts) {
+            gameState.score += pts;
+            updateScoreDisplay();
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('scoreDisplay').innerText = gameState.score;
+        }
+
+        function updateProgressBar(step) {
+            const percent = Math.min(100, Math.round((step / 4) * 100));
+            document.getElementById('challengeStepText').innerText = `THỬ THÁCH ${step} / 4`;
+            document.getElementById('progressPercentage').innerText = `${percent}% HOÀN THÀNH`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        function hideAllScreens() {
+            for (let i = 1; i <= 7; i++) {
+                const screen = document.getElementById(`screen${i}`);
+                if (screen) screen.classList.add('hidden');
+            }
+        }
+
+        function goToChallenge(step) {
+            gameState.currentChallenge = step;
+            hideAllScreens();
+            updateProgressBar(step);
+
+            const targetScreen = document.getElementById(`screen${step + 1}`);
+            if (targetScreen) targetScreen.classList.remove('hidden');
+
+            // Init specific challenge logic
+            if (step === 1) initChallenge1();
+            if (step === 2) initChallenge2();
+            if (step === 3) initChallenge3();
+            if (step === 4) initChallenge4();
+        }
+
+        /* ==========================================================================
+           CHALLENGE 1 LOGIC: DATA SELECTION
+           ========================================================================== */
+        function initChallenge1() {
+            gameState.c1Selected = [];
+            const grid = document.getElementById('challenge1Grid');
+            grid.innerHTML = '';
+
+            c1CardsData.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `cursor-pointer bg-cyber-card border-2 border-cyber-border hover:border-cyber-cyan p-5 rounded-2xl flex items-center space-x-4 transition-all select-none transform hover:-translate-y-1`;
+                cardEl.id = `c1Card_${card.id}`;
+                cardEl.onclick = () => toggleChallenge1Card(card.id);
+                cardEl.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg border-2 border-cyber-cyan flex items-center justify-center bg-cyber-bg text-cyber-cyan checkbox-icon">
+                        <i class="fa-solid fa-check opacity-0 transition text-lg"></i>
+                    </div>
+                    <i class="fa-solid ${card.icon} text-cyber-cyan text-2xl"></i>
+                    <span class="font-bold text-slate-100 text-base md:text-xl">${card.label}</span>
+                `;
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function toggleChallenge1Card(id) {
+            soundFx.playClick();
+            const index = gameState.c1Selected.indexOf(id);
+            const cardEl = document.getElementById(`c1Card_${id}`);
+            const checkIcon = cardEl.querySelector('.checkbox-icon i');
+
+            if (index > -1) {
+                gameState.c1Selected.splice(index, 1);
+                cardEl.classList.remove('border-cyber-cyan', 'bg-cyber-cyan/10', 'glow-cyan');
+                cardEl.classList.add('border-cyber-border');
+                checkIcon.classList.add('opacity-0');
+            } else {
+                gameState.c1Selected.push(id);
+                cardEl.classList.remove('border-cyber-border');
+                cardEl.classList.add('border-cyber-cyan', 'bg-cyber-cyan/10', 'glow-cyan');
+                checkIcon.classList.remove('opacity-0');
+            }
+        }
+
+        function checkChallenge1() {
+            soundFx.playClick();
+            const correctIds = c1CardsData.filter(c => c.isCorrect).map(c => c.id);
+            const isCorrect = gameState.c1Selected.length === correctIds.length &&
+                gameState.c1Selected.every(val => correctIds.includes(val));
+
+            if (isCorrect) {
+                soundFx.playCorrect();
+                addScore(100);
+                showFeedback(true, "CHÍNH XÁC! (+100 ĐIỂM)", "Dữ liệu cần lưu trữ phải phù hợp với mục đích quản lý. Không phải mọi dữ liệu đều có giá trị đối với mọi nhiệm vụ quản lý!", () => {
+                    goToChallenge(2);
+                });
+            } else {
+                soundFx.playWrong();
+                showFeedback(false, "CHƯA CHÍNH XÁC!", "Gợi ý: Hãy chọn những dữ liệu thực sự cần thiết để quản lý học sinh trong trường học (Ví dụ: Thông tin về bản thân, lớp học, học tập...). Thử lại nhé!", null);
+            }
+        }
+
+        /* ==========================================================================
+           CHALLENGE 2 LOGIC: SEARCH & FILTER DATABASE
+           ========================================================================== */
+        function initChallenge2() {
+            document.getElementById('filterClass').value = 'ALL';
+            document.getElementById('filterName').value = '';
+            document.getElementById('c2Feedback').className = 'hidden';
+            renderChallenge2Table(c2StudentsData);
+        }
+
+        function applyChallenge2Filter() {
+            soundFx.playClick();
+            const classVal = document.getElementById('filterClass').value;
+            const nameVal = document.getElementById('filterName').value.trim().toLowerCase();
+
+            const filtered = c2StudentsData.filter(student => {
+                const matchClass = (classVal === 'ALL') || (student.class === classVal);
+                const matchName = student.name.toLowerCase().includes(nameVal);
+                return matchClass && matchName;
+            });
+
+            renderChallenge2Table(filtered);
+        }
+
+        function resetC2Filter() {
+            soundFx.playClick();
+            document.getElementById('filterClass').value = 'ALL';
+            document.getElementById('filterName').value = '';
+            renderChallenge2Table(c2StudentsData);
+        }
+
+        function renderChallenge2Table(data) {
+            const tbody = document.getElementById('challenge2TableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-300 font-semibold text-lg">Không tìm thấy học sinh nào phù hợp bộ lọc!</td></tr>`;
+                return;
+            }
+
+            data.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-cyber-card/50 transition border-b border-cyber-border/30";
+
+                tr.innerHTML = `
+                    <td class="py-4 px-5 font-mono font-bold text-cyber-cyan text-base md:text-lg">${s.id}</td>
+                    <td class="py-4 px-5 font-bold text-slate-100 text-base md:text-lg">${s.name}</td>
+                    <td class="py-4 px-5"><span class="bg-cyber-card border border-cyber-cyan/40 px-3 py-1 rounded-lg text-sm md:text-base font-bold text-cyber-cyan">${s.class}</span></td>
+                    <td class="py-4 px-5 font-extrabold text-cyber-yellow text-base md:text-lg">${s.gpa}</td>
+                    <td class="py-4 px-5 text-center">
+                        <button onclick="selectC2Student('${s.id}')" class="bg-cyber-cyan/20 border border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-black text-sm md:text-base font-bold py-2 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-folder-open mr-1"></i> Chọn Hồ Sơ
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function selectC2Student(id) {
+            soundFx.playClick();
+            const student = c2StudentsData.find(s => s.id === id);
+            if (student.name === "Nguyễn Minh Anh" && student.class === "11A2") {
+                soundFx.playCorrect();
+                addScore(100);
+                showFeedback(true, "TÌM HỒ SƠ THÀNH CÔNG! (+100 ĐIỂM)", "Thông điệp: Khi dữ liệu được tổ chức hợp lý, việc tìm kiếm thông tin trở nên nhanh chóng và chính xác hơn!", () => {
+                    goToChallenge(3);
+                });
+            } else {
+                soundFx.playWrong();
+                showFeedback(false, "CHƯA CHÍNH XÁC!", `Hồ sơ của ${student.name} (${student.class}) không phải người Ban giám hiệu cần tìm. Hãy dùng bộ lọc để tìm đúng Nguyễn Minh Anh - Lớp 11A2 nhé!`, null);
+            }
+        }
+
+        /* ==========================================================================
+           CHALLENGE 3 LOGIC: HIGHEST GPA ANALYSIS & CHART
+           ========================================================================== */
+        function initChallenge3() {
+            gameState.c3Selected = null;
+            renderC3Options();
+            renderC3Chart();
+        }
+
+        function renderC3Options() {
+            const container = document.getElementById('c3OptionsContainer');
+            container.innerHTML = '';
+
+            c3StudentsData.forEach(item => {
+                const btn = document.createElement('div');
+                btn.id = `c3Opt_${item.key}`;
+                btn.onclick = () => selectC3Option(item.key);
+                btn.className = `cursor-pointer bg-cyber-card border-2 border-cyber-border hover:border-cyber-cyan p-4.5 rounded-2xl flex items-center justify-between transition select-none`;
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <span class="w-10 h-10 rounded-xl bg-cyber-bg border-2 border-cyber-cyan flex items-center justify-center font-orbitron font-extrabold text-cyber-cyan text-lg">${item.key}</span>
+                        <span class="font-bold text-slate-100 text-lg md:text-xl">${item.name}</span>
+                    </div>
+                    <span class="text-sm md:text-base font-mono font-bold text-slate-300">ĐTB: ${item.gpa}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function renderC3Chart() {
+            const chart = document.getElementById('chartContainer');
+            chart.innerHTML = '';
+
+            const maxGpa = 10;
+            c3StudentsData.forEach(item => {
+                const percentage = (item.gpa / maxGpa) * 100;
+                const barRow = document.createElement('div');
+                barRow.className = "space-y-1.5";
+                barRow.innerHTML = `
+                    <div class="flex justify-between text-sm md:text-base font-semibold">
+                        <span class="text-slate-200 font-bold">${item.name}</span>
+                        <span class="text-cyber-cyan font-bold font-mono text-base md:text-lg">${item.gpa}</span>
+                    </div>
+                    <div class="w-full h-4 bg-cyber-bg rounded-full overflow-hidden p-0.5 border border-cyber-border/40">
+                        <div class="h-full ${item.isBest ? 'bg-gradient-to-r from-cyber-yellow to-amber-400' : 'bg-gradient-to-r from-blue-500 to-cyber-cyan'} rounded-full transition-all duration-700" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+                chart.appendChild(barRow);
+            });
+        }
+
+        function selectC3Option(key) {
+            soundFx.playClick();
+            gameState.c3Selected = key;
+
+            c3StudentsData.forEach(item => {
+                const optEl = document.getElementById(`c3Opt_${item.key}`);
+                if (item.key === key) {
+                    optEl.className = `cursor-pointer bg-cyber-cyan/20 border-2 border-cyber-cyan p-4.5 rounded-2xl flex items-center justify-between transition select-none glow-cyan`;
+                } else {
+                    optEl.className = `cursor-pointer bg-cyber-card border-2 border-cyber-border hover:border-cyber-cyan p-4.5 rounded-2xl flex items-center justify-between transition select-none`;
+                }
+            });
+        }
+
+        function checkChallenge3() {
+            soundFx.playClick();
+            if (!gameState.c3Selected) {
+                showFeedback(false, "CHƯA CHỌN ĐÁP ÁN!", "Vui lòng chọn 1 học sinh trước khi xác nhận.", null);
+                return;
+            }
+
+            if (gameState.c3Selected === 'C') { // Chi (9.1)
+                soundFx.playCorrect();
+                addScore(100);
+                showFeedback(true, "XÁC NHẬN CHÍNH XÁC! (+100 ĐIỂM)", "Đáp án: C. Chi (ĐTB 9.1).\n\nThông điệp: Nhờ khai thác dữ liệu, chúng ta có thể nhanh chóng tìm ra thông tin cần thiết phục vụ quản lý!", () => {
+                    goToChallenge(4);
+                });
+            } else {
+                soundFx.playWrong();
+                showFeedback(false, "CHƯA CHÍNH XÁC!", "Hãy quan sát kỹ điểm số ĐTB trên bảng và biểu đồ cột để tìm ra học sinh có điểm cao nhất!", null);
+            }
+        }
+
+        /* ==========================================================================
+           CHALLENGE 4 LOGIC: TIMED QUIZ KNOWLEDGE
+           ========================================================================== */
+        function initChallenge4() {
+            gameState.c4CurrentIndex = 0;
+            gameState.c4CorrectCount = 0;
+            loadQuizQuestion(0);
+        }
+
+        function loadQuizQuestion(idx) {
+            clearInterval(gameState.quizTimerId);
+            gameState.quizTimeLeft = 15;
+            document.getElementById('quizTimer').innerText = gameState.quizTimeLeft;
+
+            document.getElementById('quizIndexText').innerText = idx + 1;
+            const qData = c4QuizQuestions[idx];
+
+            const container = document.getElementById('quizContent');
+            container.innerHTML = `
+                <div class="bg-cyber-card p-6 rounded-2xl border-2 border-cyber-cyan/40 space-y-5">
+                    <p class="text-slate-100 font-bold text-lg md:text-2xl leading-relaxed">${qData.q}</p>
+                    <div class="grid grid-cols-1 gap-4">
+                        ${qData.options.map(opt => `
+                            <button onclick="answerQuiz('${opt.key}')" class="text-left bg-cyber-bg hover:bg-cyber-cyan/20 border-2 border-cyber-border hover:border-cyber-cyan p-4 rounded-2xl flex items-start space-x-4 transition">
+                                <span class="w-9 h-9 rounded-xl bg-cyber-card border-2 border-cyber-cyan font-orbitron font-extrabold text-cyber-cyan text-base flex items-center justify-center flex-shrink-0 mt-0.5">${opt.key}</span>
+                                <span class="text-slate-100 font-medium text-base md:text-xl">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Countdown timer for 15 seconds
+            gameState.quizTimerId = setInterval(() => {
+                if (gameState.quizTimeLeft > 0) {
+                    gameState.quizTimeLeft--;
+                    document.getElementById('quizTimer').innerText = gameState.quizTimeLeft;
+                } else {
+                    clearInterval(gameState.quizTimerId);
+                    soundFx.playWrong();
+                    showFeedback(false, "HẾT GIỜ CÂU HOỎI!", "Bạn đã hết 15 giây cho câu hỏi này.", () => {
+                        nextQuizQuestion();
+                    });
+                }
+            }, 1000);
+        }
+
+        function answerQuiz(selectedKey) {
+            soundFx.playClick();
+            clearInterval(gameState.quizTimerId);
+            const qData = c4QuizQuestions[gameState.c4CurrentIndex];
+
+            if (selectedKey === qData.correct) {
+                soundFx.playCorrect();
+                gameState.c4CorrectCount++;
+                addScore(33); // approx ~100 for 3 questions
+                showFeedback(true, "ĐÁP ÁN ĐÚNG!", "Rất tốt! Bạn nắm vững kiến thức quản lý dữ liệu.", () => {
+                    nextQuizQuestion();
+                });
+            } else {
+                soundFx.playWrong();
+                showFeedback(false, "ĐÁP ÁN CHƯA ĐÚNG!", `Đáp án chính xác là phương án ${qData.correct}.`, () => {
+                    nextQuizQuestion();
+                });
+            }
+        }
+
+        function nextQuizQuestion() {
+            gameState.c4CurrentIndex++;
+            if (gameState.c4CurrentIndex < c4QuizQuestions.length) {
+                loadQuizQuestion(gameState.c4CurrentIndex);
+            } else {
+                finishGame();
+            }
+        }
+
+        /* ==========================================================================
+           GAME VICTORY & SUMMARY
+           ========================================================================== */
+        function finishGame() {
+            clearInterval(gameState.overallTimerId);
+            soundFx.playWin();
+            launchConfetti();
+
+            hideAllScreens();
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('screen6').classList.remove('hidden');
+
+            document.getElementById('finalScore').innerText = gameState.score;
+            
+            // Calculate accuracy
+            const accuracyPercent = Math.round((gameState.c4CorrectCount / 3) * 100);
+            document.getElementById('finalCorrectAnswers').innerText = `${accuracyPercent}%`;
+
+            // Assign Title based on Score
+            let rankTitle = "CHUYÊN GIÊN DỮ LIỆU";
+            if (gameState.score >= 380) rankTitle = "HIỆU TRƯỞNG DATA SUPREME";
+            else if (gameState.score >= 300) rankTitle = "ĐỘI TRƯỞNG CỨU HỘ DỮ LIỆU";
+            document.getElementById('finalRankTitle').innerText = rankTitle;
+        }
+
+        function goToLessonIntro() {
+            soundFx.playClick();
+            hideAllScreens();
+            document.getElementById('screen7').classList.remove('hidden');
+        }
+
+        function restartGame() {
+            soundFx.playClick();
+            hideAllScreens();
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('screen1').classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           TEACHER REFLECTION & LESSON TITLE REVEAL CONTROLLERS
+           ========================================================================== */
+        function revealQuestion(num) {
+            soundFx.playClick();
+            const qEl = document.getElementById(`reflectQ${num}`);
+            if (qEl) {
+                qEl.classList.remove('opacity-30');
+                qEl.classList.add('opacity-100', 'glow-cyan', 'border-cyber-cyan');
+            }
+        }
+
+        function revealLessonBanner() {
+            soundFx.playWin();
+            launchConfetti();
+            document.getElementById('lessonTitleBanner').classList.remove('hidden');
+            document.getElementById('btnRevealLesson').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           MODALS & DIALOG HELPERS
+           ========================================================================== */
+        function openInstructionsModal() {
+            soundFx.playClick();
+            document.getElementById('instructionsModal').classList.remove('hidden');
+        }
+
+        function closeInstructionsModal() {
+            soundFx.playClick();
+            document.getElementById('instructionsModal').classList.add('hidden');
+        }
+
+        function showFeedback(isSuccess, title, text, onNext) {
+            const modal = document.getElementById('feedbackModal');
+            const box = document.getElementById('feedbackBox');
+            const icon = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const textEl = document.getElementById('feedbackText');
+            const btn = document.getElementById('feedbackBtn');
+
+            if (isSuccess) {
+                box.className = "bg-cyber-panel border-2 border-cyber-green rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl glow-green";
+                icon.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl bg-cyber-green/20 text-cyber-green border border-cyber-green";
+                icon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                titleEl.className = "font-orbitron font-extrabold text-xl text-cyber-green";
+                btn.className = "w-full font-bold py-3 rounded-xl transition text-sm uppercase tracking-wider font-orbitron bg-cyber-green text-black hover:bg-green-400";
+            } else {
+                box.className = "bg-cyber-panel border-2 border-cyber-pink rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl glow-pink";
+                icon.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl bg-cyber-pink/20 text-cyber-pink border border-cyber-pink";
+                icon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                titleEl.className = "font-orbitron font-extrabold text-xl text-cyber-pink";
+                btn.className = "w-full font-bold py-3 rounded-xl transition text-sm uppercase tracking-wider font-orbitron bg-cyber-pink text-white hover:bg-rose-600";
+            }
+
+            titleEl.innerText = title;
+            textEl.innerText = text;
+
+            btn.onclick = () => {
+                soundFx.playClick();
+                modal.classList.add('hidden');
+                if (onNext) onNext();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           CONFETTI CANVAS ANIMATION FOR CELEBRATION
+           ========================================================================== */
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const numberOfPieces = 100;
+            const colors = ['#00f0ff', '#00ff88', '#ff0055', '#ffbe0b', '#a855f7'];
+
+            for (let i = 0; i < numberOfPieces; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 5 + 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+
+            let animationId;
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speed;
+                    p.rotation += p.rotationSpeed;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                if (pieces.some(p => p.y < canvas.height)) {
+                    animationId = requestAnimationFrame(update);
+                } else {
+                    cancelAnimationFrame(animationId);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            update();
+        }
+
+        // Resize Canvas dynamically
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confettiCanvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
